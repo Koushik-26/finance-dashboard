@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Records</title>
+</head>
+<body>
+  <h2>Financial Records</h2>
+
+  <form method="GET" action="/records">
+    <select name="type">
+      <option value="">All Types</option>
+      <option value="income" <%= query.type === 'income' ? 'selected' : '' %>>Income</option>
+      <option value="expense" <%= query.type === 'expense' ? 'selected' : '' %>>Expense</option>
+    </select>
+    <input type="text" name="category" placeholder="Category" value="<%= query.category || '' %>"/>
+    <input type="date" name="from" value="<%= query.from || '' %>"/>
+    <input type="date" name="to" value="<%= query.to || '' %>"/>
+    <button type="submit">Filter</button>
+    <a href="/records">Clear</a>
+  </form>
+
+  <% if (user.role !== 'viewer') { %>
+    <a href="/records/new">+ Add Record</a>
+  <% } %>
+
+  <table border="1" cellpadding="8">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Type</th>
+        <th>Category</th>
+        <th>Amount</th>
+        <th>Notes</th>
+        <% if (user.role !== 'viewer') { %>
+          <th>Actions</th>
+        <% } %>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (records.length === 0) { %>
+        <tr><td colspan="6">No records found</td></tr>
+      <% } %>
+      <% records.forEach(record => { %>
+        <tr>
+          <td><%= record.date.toISOString().split('T')[0] %></td>
+          <td><%= record.type %></td>
+          <td><%= record.category %></td>
+          <td><%= record.amount %></td>
+          <td><%= record.notes || '-' %></td>
+          <% if (user.role !== 'viewer') { %>
+            <td>
+              <a href="/records/<%= record.id %>/edit">Edit</a>
+              <% if (user.role === 'admin') { %>
+                <form action="/records/<%= record.id %>/delete" method="POST" style="display:inline">
+                  <button type="submit" onclick="return confirm('Delete this record?')">Delete</button>
+                </form>
+              <% } %>
+            </td>
+          <% } %>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+
+  <a href="/dashboard">Back to Dashboard</a>
+  <form action="/auth/logout" method="POST" style="display:inline">
+    <button type="submit">Logout</button>
+  </form>
+</body>
+</html>
